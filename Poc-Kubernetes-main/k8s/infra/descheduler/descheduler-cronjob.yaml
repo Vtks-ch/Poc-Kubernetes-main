@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: descheduler
+  namespace: kube-system
+spec:
+  schedule: "*/10 * * * *"     # every 10 minutes (you may change to */30 in prod)
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: descheduler
+          restartPolicy: Never
+          containers:
+          - name: descheduler
+            image: registry.k8s.io/descheduler/descheduler:v0.30.0
+            command:
+            - /bin/descheduler
+            - --policy-config-file=/policy-dir/policy.yaml
+            - --v=2
+            volumeMounts:
+            - name: policy-volume
+              mountPath: /policy-dir
+          volumes:
+          - name: policy-volume
+            configMap:
+              name: descheduler-policy

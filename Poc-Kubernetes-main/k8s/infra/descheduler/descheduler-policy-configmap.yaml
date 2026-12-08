@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: descheduler-policy
+  namespace: kube-system
+data:
+  policy.yaml: |
+    apiVersion: descheduler/v1alpha2
+    kind: DeschedulerPolicy
+
+    profiles:
+    - name: default
+      pluginConfig:
+      - name: DefaultEvictor
+        args:
+          evictSystemCriticalPods: false
+          evictDaemonSetPods: false
+          ignorePvcPods: true
+          nodeFit: true
+          maxNoOfPodsToEvictPerNode: 1   # 🔒 prevents long runs
+
+      plugins:
+        balance:
+          enabled:
+          - RemoveDuplicates
+          - LowNodeUtilization
+        deschedule:
+          enabled:
+          - RemovePodsViolatingNodeAffinity
+          - RemovePodsViolatingInterPodAntiAffinity
+
